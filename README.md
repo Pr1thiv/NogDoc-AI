@@ -1,8 +1,8 @@
 # NogDoc-AI
-# StudyDoc AI
 
 AI study assistant that reads typed and handwritten notes, generates flashcards, 
 and lets you chat with your own documents (OCR + RAG).
+
 
 ## Problem
 Students juggle scattered PDFs, slides, past papers, and handwritten notes 
