@@ -1,0 +1,3 @@
+filename_pattern,subject,type,source,count,date_added
+handwritten_*.jpg,Computer Science,handwritten,HumynLabs HF Dataset,20,2026-08-19
+lecture_*.pdf,<subject>,typed,MIT OpenCourseWare,8,2026-08-19
