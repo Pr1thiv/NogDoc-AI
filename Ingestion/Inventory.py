@@ -1,30 +1,85 @@
+from typing import Dict
+
 import pypdfium2 as pdfium
-import os
+from PIL import Image
 import pathlib
 
 
 Dir = pathlib.Path(__file__).resolve().parent.parent
-Data_Dir = Dir / "data" / "raw" / "exam"
+Data_Dir = Dir / "data" / "raw" / "lecture"
 
+def analyse_file(file_path: pathlib.Path) -> Dict:
 
-#Pdf loop through the data folder without raw folder paths but using pathlib
-for pdf_path in Data_Dir.glob("*.pdf"):
-    pdf = pdfium.PdfDocument(pdf_path)
-    total_pages = len(pdf)
+    ext = file_path.suffix.lower()
+    if ext == ".pdf":
+        # As error handling if there is more than 10,00 files which it could give C++ engine some tough times
+        with pdfium.PdfDocument(file_path) as pdf:
+            total_pages = len(pdf)
 
-    # character counter = 0
-    total_char = 0
+            # char count which is useful for finding ou the average
+            total_char = 0
+            for page in pdf:
+                text = page.get_textpage()
+                total_char += text.count_chars()
 
-    for page in pdf:
-        text = page.get_textpage()
-        page = text.get_text_range()
-        total_char += len(page)
+            avg_char = total_char / total_pages
 
-    avg_char = total_char / total_pages
+            if avg_char > 50:
+                doc_type = "native_text"
+            else:
+                doc_type = "scanned_pdf"
 
-    if avg_char > 50:
-        doc_type = "native_text"
+            return {
+                "file_name": file_path.name,
+                "file_type": ext,
+                "pages": total_pages,
+                "total_chars": total_char,
+                "avg_char": round(avg_char, 1),
+                "doc_type": doc_type,
+                "pipeline": "docling" if doc_type == "native_text" else "ocr",
+            }
+
+    elif ext in [".jpg", ".jpeg", ".png"]:
+        with Image.open(file_path) as img:
+            return {
+                "file_name": file_path.name,
+                "file_type": ext,
+                "pages": 1,
+                "total_chars": 0,
+                "avg_char": 0.0,
+                "doc_type": "handwritten_image",
+                "recommend_pipeline": "ocr"
+            }
+
     else:
-        doc_type = "scanned_pdf"
+        return {
+            "file_name": file_path.name,
+            "file_type": ext,
+            "pages": 0,
+            "total_chars": 0,
+            "avg_char": 0.0,
+            "doc_type": "unsupported_file",
+            "recommend_pipeline": "none"
+        }
 
-    print(f"{pdf_path.name} | {total_pages} | {avg_char} | {doc_type}")
+
+if __name__ == "__main__":
+
+    dir = pathlib.Path(__file__).resolve().parent.parent
+    raw_dir = dir / "data" / "raw"
+
+    all_results = []
+    pdf_dir = [raw_dir / "exam", raw_dir / "lecture", raw_dir / "handwritten"]
+
+    for folder in pdf_dir:
+        print(f"Scanning {folder.name}")
+
+        for file in folder.iterdir():
+            if file.is_file():
+                res = analyse_file(file)
+                res["folder"] = folder.name
+                all_results.append(res)
+
+                print(f"{res['file_name']} | Pages: {res['pages']} | Avg chars: {res['avg_char']} | {res['doc_type']}")
+
+
