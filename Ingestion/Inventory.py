@@ -3,7 +3,7 @@ from typing import Dict
 import pypdfium2 as pdfium
 from PIL import Image
 import pathlib
-
+import pandas as pd
 
 Dir = pathlib.Path(__file__).resolve().parent.parent
 Data_Dir = Dir / "data" / "raw" / "lecture"
@@ -36,7 +36,7 @@ def analyse_file(file_path: pathlib.Path) -> Dict:
                 "total_chars": total_char,
                 "avg_char": round(avg_char, 1),
                 "doc_type": doc_type,
-                "pipeline": "docling" if doc_type == "native_text" else "ocr",
+                "recommend_pipeline": "docling" if doc_type == "native_text" else "ocr",
             }
 
     elif ext in [".jpg", ".jpeg", ".png"]:
@@ -82,4 +82,19 @@ if __name__ == "__main__":
 
                 print(f"{res['file_name']} | Pages: {res['pages']} | Avg chars: {res['avg_char']} | {res['doc_type']}")
 
+    # clean result without the gitkeep files and stuff
 
+    clean_results = []
+
+    for x in all_results:
+        if x['doc_type'] != "unsupported_file":
+            clean_results.append(x)
+
+    df = pd.DataFrame(clean_results)
+
+    print(df.head())
+
+
+    csv = dir / "data" / "processed" / "document_inventory.csv"
+    df.to_csv(csv, index=False)
+    print(f"\n Saved to {csv}")

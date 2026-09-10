@@ -1,9 +1,13 @@
 from docling.document_converter import DocumentConverter
 from pathlib import Path
-
+import pandas as pd
 #Helps to keep the paths simpler with the paths and easier to have variable rather than the whole path
 First_dir = Path(__file__).resolve().parent.parent
 Data_Dir = First_dir / "data" / "raw" / "exam"
+csv_dir = First_dir / "data" / "processed"
+
+df = pd.read_csv(csv_dir / "document_inventory.csv")
+
 
 
 #Ingestion process as to use the input and store all the values from the pdf
